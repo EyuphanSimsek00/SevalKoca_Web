@@ -10,7 +10,7 @@ obj/
 .remember/
 .playwright-mcp/
 
-# Gerçek ürün fotoğrafları yalnızca yerelde ve özel çalışma deposunda durur; herkese açık depoya girmez.
-# Sitenin kullandığı örnek görseller assets/urunler altında.
-SevalKocaApp/wwwroot/assets/*
-!SevalKocaApp/wwwroot/assets/urunler/
+# Sitenin kullanmadığı büyük fotoğraflar yalnızca yerelde durur (toplam yaklaşık 42 MB); depoya girmez.
+SevalKocaApp/wwwroot/assets/*-Giyim/
+SevalKocaApp/wwwroot/assets/ceket-arka.jpg
+SevalKocaApp/wwwroot/assets/ceket-detay.jpg

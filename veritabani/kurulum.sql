@@ -1,7 +1,7 @@
 -- Seval Koca web sitesi: veritabanı kurulumu
 --
--- Veritabanını Türkçe harmanlamayla oluşturur, tabloları kurar ve örnek ürünlerle doldurur.
--- Ürün adları, fiyatlar ve açıklamalar örnektir; görseller assets/urunler altındaki çizimlerdir.
+-- Veritabanını Türkçe harmanlamayla oluşturur, tabloları kurar ve sitenin ürünleriyle doldurur.
+-- Ürünler sitenin ilk haliyle aynıdır; görselleri wwwroot/assets altındaki fotoğraflardır.
 --
 -- Kullanıcı tablosu boş kurulur. Site ilk açılışta yönetici hesabını oluşturmanı ister;
 -- parolalar düz metin değil, ASP.NET Core PasswordHasher özeti olarak saklanır.
@@ -46,16 +46,16 @@ CREATE TABLE [Urunler] (
 GO
 
 INSERT INTO [Urunler] ([KategoriID], [UrunAdi], [Fiyat], [Aciklama], [GorselURL], [StokMiktari]) VALUES
- (1, N'Bordo Kısa Ceket',       3499.00, N'Parlak dokulu kumaştan, kısa kesim ceket. Astarlı ve tek sıra düğmeli.', N'assets/urunler/ceket-bordo.svg', 15),
- (1, N'Deri Takım',             1599.00, N'Ceket ve etekten oluşan iki parçalı takım. Birlikte ya da ayrı giyilebilir.', N'assets/urunler/takim.svg', 15),
- (2, N'Kahverengi Pantolon',     999.99, N'Yüksek belli, düz paça pantolon. Günlük kullanıma uygun.', N'assets/urunler/pantolon-kahve.svg', 15),
- (2, N'Pileli Siyah Etek',      1099.99, N'Diz altı boyunda, pileli etek. Belde gizli fermuar.', N'assets/urunler/etek-siyah.svg', 10),
- (2, N'Kahverengi Tayt',        1749.99, N'Esnek kumaşlı, belden lastikli tayt.', N'assets/urunler/tayt.svg', 15),
- (2, N'Kırmızı Pantolon',       2999.99, N'Dar kesim, canlı renkli pantolon.', N'assets/urunler/pantolon-kirmizi.svg', 15),
- (3, N'Kahverengi Çanta',       5999.99, N'Orta boy, tek saplı çanta. İç cepli.', N'assets/urunler/canta.svg', 15),
- (2, N'Yeşil Etek',             2299.00, N'Kalem kesim, dizüstü boyunda etek.', N'assets/urunler/etek-yesil.svg', 14),
- (3, N'Altın Tokalı Kemer',      759.99, N'Geniş kemer, altın renkli toka.', N'assets/urunler/kemer.svg', 15),
- (3, N'İnce Zincirli Kolye',     659.99, N'İnce zincirli, tek taşlı kolye.', N'assets/urunler/kolye.svg', 15);
+ (1, N'Parlak Bordo Krokodil Dokulu Kısa Deri Ceket', 3499.00, N'Özel krokodil dokulu, iddialı tasarım.', N'assets/ceket.jpg', 15),
+ (1, N'Deri Takım', 1599.00, N'Özel tasarım deri Takım', N'assets/takim.jpg', 15),
+ (2, N'Kahverengi Pantolon', 999.99, N'Kumaş havadar ve esnek pantolon', N'assets/pantolon.jpg', 15),
+ (1, N'Pileli Siyah Etek', 1099.99, N'Esnek Pileli ve rahat tasarımlı etek', N'assets/yeni-urun.jpg', 10),
+ (1, N'Kahverengi Tayt', 1749.99, NULL, N'assets/Kahverengi-Tayt.jpg', 15),
+ (2, N'Kırmızı Deri Pantolon', 2999.99, NULL, N'assets/Kırmızı-Deri-Pantolon.jpg', 15),
+ (3, N'Kahverengi Çanta', 5999.99, N'Estetik ve göz hitabına uygun tasarım.', N'assets/aksesuar.jpg', 15),
+ (2, N'Yeşil Etek', 2299.00, N'Doğanın en zarif tonlarını üzerinizde taşımaya hazır olun! Yeni sezonun favorisi olan Yeşil Etek, günlük stilinize taptaze ve dinamik bir dokunuş katar.', N'assets/yesil-etek.jpg', 14),
+ (3, N'Kahverengi Altın Tokalı Kemer', 759.99, N'Sade ve modern çizgilerin buluştuğu bu kahverengi kemer, stilinize sofistike bir dokunuş katmak için tasarlandı. ', N'assets/kemer.jpg', 15),
+ (3, N'Kolye', 659.99, N'Boynunuzda adeta yokmuş gibi duran bu zarif tasarımlı kolye, günlük stilinizin vazgeçilmez bir parçası olmaya aday.', N'assets/kolye.jpg', 15);
 GO
 
 -- Kullanıcılar: parola sütunu düz metin değil, özet (SifreHash). Tablo boş kurulur; ilk yönetici site açılışında oluşturulur.
