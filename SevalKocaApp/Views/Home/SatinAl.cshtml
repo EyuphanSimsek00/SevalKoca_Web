@@ -33,7 +33,12 @@
                     <i class="fa-solid fa-truck" style="margin-right: 8px;"></i> TESLİMAT BİLGİLERİ
                 </h2>
 
-                <form style="display: flex; flex-direction: column; gap: 18px;">
+                <!-- Bu sayfa bir arayüz maketi: form hiçbir yere gönderilmez, kart bilgileri sunucuya ulaşmaz -->
+                <div style="background: #fff8e1; border: 1px solid #ffe082; color: #7a5b00; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 0.9rem;">
+                    <strong>Demo sayfa:</strong> Bu bir portfolyo projesidir. Girilen bilgiler hiçbir yere gönderilmez ve gerçek ödeme alınmaz.
+                </div>
+
+                <form onsubmit="return false;" style="display: flex; flex-direction: column; gap: 18px;">
                     <div style="display: flex; gap: 12px;">
                         <div style="flex: 1;">
                             <label style="display: block; margin-bottom: 6px; font-weight: 500; font-size: 0.9rem; color: #555;">Ad</label>

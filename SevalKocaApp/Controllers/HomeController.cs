@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
@@ -12,6 +13,10 @@ namespace SevalKocaApp.Controllers
     public class HomeController : Controller
     {
         private readonly string _connectionString;
+
+        // Parolalar düz metin değil, tuzlu PBKDF2 özeti olarak saklanır. ASP.NET Core'un hazır hasher'ı;
+        // özetin içinde algoritma sürümü de durduğu için ileride tekrar sayısı artırılsa eski kayıtlar doğrulanmaya devam eder.
+        private static readonly PasswordHasher<object> _parolaHasher = new PasswordHasher<object>();
 
         // appsettings.json dosyasından veritabanı yolumuzu çekiyoruz
         public HomeController(IConfiguration configuration)
@@ -440,6 +445,8 @@ namespace SevalKocaApp.Controllers
         }
 
         // ADMIN: Seçilen Ürünü Veritabanından Silen Metot
+        // Silme GET ile yapılırsa bir bağlantıya tıklatılarak ürün sildirilebilir; bu yüzden yalnızca POST.
+        [HttpPost]
         public IActionResult UrunSil(int id)
         {
             // 🔒 KORUMA KALKANI: Sadece Admin rolündeki kullanıcı erişebilir
@@ -472,6 +479,9 @@ namespace SevalKocaApp.Controllers
         // LOGIN: Giriş Sayfasını Açan Metot (GET)
         public IActionResult Login()
         {
+            // Yönetici yoksa giriş yapılacak kimse de yok; ilk kurulum sayfasına yönlendiriyorum
+            if (!YoneticiVarMi()) return RedirectToAction("Kurulum");
+
             // Matematiksel CAPTCHA: 1-10 arası iki rastgele sayı üret
             Random rnd = new Random();
             int sayi1 = rnd.Next(1, 11);
@@ -487,6 +497,59 @@ namespace SevalKocaApp.Controllers
             return View();
         }
 
+        private static bool ParolaDogruMu(string kayit, string girilen)
+        {
+            if (string.IsNullOrEmpty(kayit) || string.IsNullOrEmpty(girilen)) return false;
+            return _parolaHasher.VerifyHashedPassword(null, kayit, girilen) != PasswordVerificationResult.Failed;
+        }
+
+        // KURULUM: Sistemde hiç yönetici yokken ilk yöneticiyi oluşturan sayfa.
+        // Kurulum betiği hazır bir yönetici parolası eklemiyor; yönetici varsa bu sayfa kapalıdır.
+        private bool YoneticiVarMi()
+        {
+            using (SqlConnection con = new SqlConnection(_connectionString))
+            using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Kullanicilar WHERE Rol = 'Admin'", con))
+            {
+                con.Open();
+                return (int)cmd.ExecuteScalar() > 0;
+            }
+        }
+
+        public IActionResult Kurulum()
+        {
+            if (YoneticiVarMi()) return RedirectToAction("Login");
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult Kurulum(string ad, string soyad, string email, string sifre)
+        {
+            if (YoneticiVarMi()) return RedirectToAction("Login");
+
+            if (string.IsNullOrWhiteSpace(ad) || string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(sifre) || sifre.Length < 8)
+            {
+                ViewBag.Hata = "Ad ve e-posta boş olamaz, parola en az 8 karakter olmalı.";
+                return View();
+            }
+
+            using (SqlConnection con = new SqlConnection(_connectionString))
+            // Başka biri aynı anda yönetici oluşturmuşsa ikinci bir yönetici eklenmesin diye koşulu SQL'in içinde de koyuyorum
+            using (SqlCommand cmd = new SqlCommand(
+                @"IF NOT EXISTS (SELECT 1 FROM Kullanicilar WHERE Rol = 'Admin')
+                  INSERT INTO Kullanicilar (Ad, Soyad, Email, SifreHash, Rol, KayitTarihi)
+                  VALUES (@ad, @soyad, @email, @sifre, 'Admin', GETDATE())", con))
+            {
+                cmd.Parameters.AddWithValue("@ad", ad);
+                cmd.Parameters.AddWithValue("@soyad", soyad ?? "");
+                cmd.Parameters.AddWithValue("@email", email);
+                cmd.Parameters.AddWithValue("@sifre", _parolaHasher.HashPassword(null, sifre));
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+
+            return RedirectToAction("Login");
+        }
+
         // LOGIN: Veritabanı Tabanlı Giriş Kontrolü (POST)
         [HttpPost]
         public IActionResult Login(string email, string sifre)
@@ -494,18 +557,20 @@ namespace SevalKocaApp.Controllers
             using (SqlConnection con = new SqlConnection(_connectionString))
             {
                 // Kullanıcılar tablosundan email ve şifre eşleşmesi kontrol ediliyor
-                string query = "SELECT KullaniciID, Ad, Soyad, Rol FROM Kullanicilar WHERE Email = @email AND Sifre = @sifre";
+                // Özet SQL'de karşılaştırılamaz; e-postayla kaydı alıp parolayı kodda doğruluyorum
+                string query = "SELECT KullaniciID, Ad, Soyad, Rol, SifreHash FROM Kullanicilar WHERE Email = @email";
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@email", email ?? "");
-                    cmd.Parameters.AddWithValue("@sifre", sifre ?? "");
-
                     con.Open();
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        if (reader.Read())
+                        if (reader.Read() && ParolaDogruMu(reader["SifreHash"].ToString(), sifre))
                         {
+                            // Oturum sabitleme saldırısına karşı giriş öncesi oturumdan kalan her şeyi atıyorum
+                            HttpContext.Session.Clear();
+
                             // Bilgiler doğruysa Session'a kullanıcı bilgilerini kaydet
                             HttpContext.Session.SetString("GirisYapildi", "Evet");
                             HttpContext.Session.SetString("KullaniciAd", reader["Ad"].ToString());
@@ -580,7 +645,7 @@ namespace SevalKocaApp.Controllers
                 }
 
                 // Yeni kullanıcıyı veritabanına ekle (Rol varsayılan olarak "User")
-                string query = "INSERT INTO Kullanicilar (Ad, Soyad, Email, Sifre, Rol, KayitTarihi) " +
+                string query = "INSERT INTO Kullanicilar (Ad, Soyad, Email, SifreHash, Rol, KayitTarihi) " +
                                "VALUES (@ad, @soyad, @email, @sifre, 'User', GETDATE())";
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
@@ -588,7 +653,7 @@ namespace SevalKocaApp.Controllers
                     cmd.Parameters.AddWithValue("@ad", ad);
                     cmd.Parameters.AddWithValue("@soyad", soyad);
                     cmd.Parameters.AddWithValue("@email", email);
-                    cmd.Parameters.AddWithValue("@sifre", sifre);
+                    cmd.Parameters.AddWithValue("@sifre", _parolaHasher.HashPassword(null, sifre));
 
                     con.Open();
                     cmd.ExecuteNonQuery();
