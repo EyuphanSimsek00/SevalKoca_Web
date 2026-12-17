@@ -36,9 +36,9 @@ Kadın giyim mağazası için yapılmış, ürün listeleme, arama, üyelik, sep
 
 - **Parolalar düz metin saklanmaz.** ASP.NET Core `PasswordHasher` ile tuzlu özet olarak saklanır; giriş sırasında özet doğrulanır.
 - **Hazır yönetici parolası yok.** Kurulum betiği kullanıcı eklemez. Sistemde yönetici yokken site giriş sayfasını açmaz, ilk yöneticiyi oluşturma sayfasına yönlendirir; yönetici oluşunca o sayfa kapanır.
-- **Antiforgery:** Veriyi değiştiren (POST) bütün isteklerde token zorunludur. Ürün silme bağlantıyla değil, onaylı POST formuyla yapılır.
+- **Antiforgery:** Veriyi değiştiren (POST) bütün isteklerde token zorunludur. Ürün silme ve sepetten çıkarma bağlantıyla değil, POST formuyla yapılır.
 - **Yetki kontrolü** her yönetici işleminde sunucuda yapılır; normal kullanıcı yönetim sayfalarını açamaz.
-- **Bütün SQL sorguları parametrelidir.** Girişten sonra oturum yenilenir (oturum sabitleme saldırısına karşı).
+- **Bütün SQL sorguları parametrelidir.** Girişte kullanıcı olmasa da aynı maliyetli parola doğrulaması yapılır; böylece yanıt süresinden hangi e-postaların kayıtlı olduğu anlaşılmaz.
 - Depoda parola, bağlantı sırrı ya da gerçek müşteri verisi yoktur. Bağlantı Windows kimlik doğrulamasıyla yapılır.
 
 ## Teknik yapı
@@ -86,6 +86,9 @@ Gerekenler: [.NET 10 SDK](https://dotnet.microsoft.com/download) ve SQL Server (
 
 - Sipariş ve ödeme yoktur; "Satın Al" sayfası bir maket olarak durur.
 - Giriş denemelerinde bekleme ya da hesap kilidi yoktur.
+- Oturum kimliği girişte yenilenmez (oturum tabanlı kimlik doğrulama kullanılıyor); çerez tabanlı kimlik doğrulamaya geçmek bunu kapatır.
+- İlk yönetici oluşturulana kadar kurulum sayfası herkese açıktır. Siteyi internete açmadan önce yöneticiyi oluşturun.
+- Eski şemayla kurulmuş bir veritabanı (düz metin `Sifre` sütunu) bu sürümle çalışmaz; `veritabani/kurulum.sql` ile yeniden kurun ya da kullanıcı tablosunu `SifreHash` sütununa çevirin.
 - Sepet oturumda tutulur, veritabanına yazılmaz.
 
 ## Lisans

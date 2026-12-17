@@ -497,10 +497,19 @@ namespace SevalKocaApp.Controllers
             return View();
         }
 
+        // Kullanıcı bulunamadığında da aynı maliyetli doğrulamayı yapıyorum; yoksa yanıt süresinden hangi e-postaların
+        // kayıtlı olduğu anlaşılırdı.
+        private static readonly string _sahteOzet = _parolaHasher.HashPassword(null, "sahte-parola");
+
         private static bool ParolaDogruMu(string kayit, string girilen)
         {
-            if (string.IsNullOrEmpty(kayit) || string.IsNullOrEmpty(girilen)) return false;
-            return _parolaHasher.VerifyHashedPassword(null, kayit, girilen) != PasswordVerificationResult.Failed;
+            bool sahte = string.IsNullOrEmpty(kayit);
+            if (sahte) kayit = _sahteOzet;
+            if (string.IsNullOrEmpty(girilen)) return false;
+
+            // Doğrulama her durumda çalışıyor (sonucu önce hesaplıyorum); sahte kayıt için sonuç yine de false
+            bool eslesti = _parolaHasher.VerifyHashedPassword(null, kayit, girilen) != PasswordVerificationResult.Failed;
+            return eslesti && !sahte;
         }
 
         // KURULUM: Sistemde hiç yönetici yokken ilk yöneticiyi oluşturan sayfa.
@@ -544,7 +553,17 @@ namespace SevalKocaApp.Controllers
                 cmd.Parameters.AddWithValue("@email", email);
                 cmd.Parameters.AddWithValue("@sifre", _parolaHasher.HashPassword(null, sifre));
                 con.Open();
-                cmd.ExecuteNonQuery();
+                try
+                {
+                    // Koşul sağlanmazsa (aynı anda başka biri yönetici oluşturduysa) satır eklenmez ve sayı 1 olmaz
+                    if (cmd.ExecuteNonQuery() != 1) return RedirectToAction("Login");
+                }
+                catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+                {
+                    // E-posta sütunu benzersiz; bu adresle zaten bir hesap var
+                    ViewBag.Hata = "Bu e-posta adresiyle zaten bir hesap kayıtlı.";
+                    return View();
+                }
             }
 
             return RedirectToAction("Login");
@@ -566,9 +585,11 @@ namespace SevalKocaApp.Controllers
                     con.Open();
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        if (reader.Read() && ParolaDogruMu(reader["SifreHash"].ToString(), sifre))
+                        bool kullaniciVar = reader.Read();
+                        if (ParolaDogruMu(kullaniciVar ? reader["SifreHash"].ToString() : null, sifre) && kullaniciVar)
                         {
-                            // Oturum sabitleme saldırısına karşı giriş öncesi oturumdan kalan her şeyi atıyorum
+                            // Giriş öncesi oturumda kalan (örneğin sepet dışındaki) değerleri atıyorum. Not: bu oturum
+                            // kimliğini yenilemez; tam koruma için çerez tabanlı kimlik doğrulamaya geçilebilir.
                             HttpContext.Session.Clear();
 
                             // Bilgiler doğruysa Session'a kullanıcı bilgilerini kaydet
@@ -723,6 +744,7 @@ namespace SevalKocaApp.Controllers
         }
         
         // SEPET: Eklenen ürünü sepetten çıkaran basit metot (Sıra numarasına göre çalışır)
+        [HttpPost]
         public IActionResult SepettenSil(int id)
         {
             string sepetMetni = HttpContext.Session.GetString("Sepetim");
@@ -743,8 +765,15 @@ namespace SevalKocaApp.Controllers
                 }
             }
 
-            // İşlem bitince kullanıcının az önce bulunduğu sayfayı tazele (Refresh efekti)
-            return Redirect(Request.Headers["Referer"].ToString());
+            // İşlem bitince kullanıcının az önce bulunduğu sayfaya dön. Referer boş olabilir ya da başka bir siteyi
+            // gösterebilir (açık yönlendirme); yalnızca bu sitenin adreslerine dönüyorum.
+            string geri = Request.Headers["Referer"].ToString();
+            if (!string.IsNullOrEmpty(geri) && Uri.TryCreate(geri, UriKind.Absolute, out var geriUri)
+                && geriUri.Authority == Request.Host.Value)
+            {
+                return Redirect(geriUri.PathAndQuery);
+            }
+            return RedirectToAction("Index");
         }
 
         // ==========================================

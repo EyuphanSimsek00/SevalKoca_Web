@@ -178,9 +178,11 @@
                         <p style="margin: 5px 0 0; font-weight: 500; color: #000;">₺@detay[1]</p>
                     </div>
                     
-                    <a asp-controller="Home" asp-action="SepettenSil" asp-route-id="@i" style="color: #dc3545; font-size: 1.2rem; text-decoration: none; padding: 5px;" title="Sepetten Çıkar">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </a>
+                    <form asp-controller="Home" asp-action="SepettenSil" asp-route-id="@i" method="post" style="margin: 0;">
+                        <button type="submit" style="color: #dc3545; font-size: 1.2rem; background: none; border: none; padding: 5px; cursor: pointer;" title="Sepetten Çıkar">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </form>
                 </div>
             }
         }
