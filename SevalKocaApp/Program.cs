@@ -1,7 +1,12 @@
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+// Değiştiren (POST) bütün isteklerde antiforgery token'ı isteniyor; başka bir sitenin kullanıcının
+// oturumuyla form göndermesini (CSRF) engelliyor. GET isteklerde token aranmaz.
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+});
 
 // Klasik oturum (Session) hafızasını aktif ediyoruz
 builder.Services.AddSession(options => {

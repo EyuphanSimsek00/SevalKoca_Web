@@ -1,0 +1,16 @@
+# Derleme çıktıları ve geçici dosyalar; depoya girmez
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Yerel araç ayarları
+.vscode/
+.remember/
+.playwright-mcp/
+
+# Gerçek ürün fotoğrafları yalnızca yerelde ve özel çalışma deposunda durur; herkese açık depoya girmez.
+# Sitenin kullandığı örnek görseller assets/urunler altında.
+SevalKocaApp/wwwroot/assets/*
+!SevalKocaApp/wwwroot/assets/urunler/
