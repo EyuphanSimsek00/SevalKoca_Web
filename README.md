@@ -6,9 +6,9 @@
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927)
 ![Lisans](https://img.shields.io/badge/lisans-MIT-blue)
 
-Kadın giyim mağazası için yapılmış, ürün listeleme, arama, üyelik, sepet ve yönetim paneli içeren bir e-ticaret sitesi. Sitedeki ürünler, fiyatlar ve görseller örnektir.
+Kadın giyim mağazası için yapılmış, ürün listeleme, arama, üyelik, sepet ve yönetim paneli içeren bir e-ticaret sitesi. Ürün fotoğrafları ve marka adı Seval Koca'ya aittir (aşağıdaki Lisans bölümüne bakın).
 
-> **In English:** An e-commerce site for a women's clothing store, built with ASP.NET Core MVC (.NET 10) and SQL Server through ADO.NET. It has category browsing with sorting, product search, product pages with size selection, a session-based cart, registration with a math CAPTCHA, role-based access (Admin / User) and an admin panel for managing products. Passwords are stored as salted hashes, every state-changing request requires an antiforgery token, and the first administrator is created on first launch instead of shipping a default password. The checkout page is a UI mock-up and takes no payment. Products and images in this repository are samples; the interface is in Turkish.
+> **In English:** An e-commerce site for a women's clothing store, built with ASP.NET Core MVC (.NET 10) and SQL Server through ADO.NET. It has category browsing with sorting, product search, product pages with size selection, a session-based cart, registration with a math CAPTCHA, role-based access (Admin / User) and an admin panel for managing products. Passwords are stored as salted hashes, every state-changing request requires an antiforgery token, and the first administrator is created on first launch instead of shipping a default password. The checkout page is a UI mock-up and takes no payment. The product photos and the brand name belong to Seval Koca and are not covered by the MIT license; the interface is in Turkish.
 
 <p align="center">
   <img src="docs/ekranlar/ana-sayfa.png" width="720" alt="Ana sayfa: vitrin, kategoriler ve en yeni ürünler">
@@ -56,9 +56,9 @@ SevalKocaApp/
 ├── Controllers/   HomeController: bütün sayfalar, giriş, sepet, yönetim işlemleri
 ├── Models/        Urun, hata modeli
 ├── Views/         Razor sayfaları
-└── wwwroot/       CSS, JavaScript, örnek görseller (assets/urunler)
+└── wwwroot/       CSS, JavaScript, ürün fotoğrafları (assets)
 veritabani/
-└── kurulum.sql    Veritabanını, tabloları ve örnek ürünleri kurar
+└── kurulum.sql    Veritabanını, tabloları ve sitenin ürünlerini kurar
 ```
 
 ## Kurulum
@@ -94,3 +94,5 @@ Gerekenler: [.NET 10 SDK](https://dotnet.microsoft.com/download) ve SQL Server (
 ## Lisans
 
 Kod [MIT](LICENSE) lisanslıdır. © Eyüphan Şimşek
+
+MIT lisansı yalnızca kodu kapsar. `SevalKocaApp/wwwroot/assets` altındaki ürün fotoğrafları ve "Seval Koca" adı marka sahibine aittir; izinsiz kopyalanamaz, değiştirilemez ya da başka bir yerde kullanılamaz.
