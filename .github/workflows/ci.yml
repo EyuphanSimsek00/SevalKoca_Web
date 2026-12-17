@@ -1,0 +1,25 @@
+name: Derleme
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+# Derleme yalnızca kodu okuyor; depoya yazma yetkisine gerek yok
+permissions:
+  contents: read
+
+jobs:
+  derleme:
+    # Projede test yok; en azından her gönderimde derlendiğinden emin oluyorum.
+    # Derlemek için SQL Server gerekmiyor, o yüzden Linux makinesi yetiyor.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Derleme
+        run: dotnet build SevalKocaApp/SevalKocaApp.csproj --configuration Release
